@@ -1,3 +1,4 @@
+require("lib.foxlover")
 local SM       = require("src.state_machine")
 local ui       = require("src.ui")
 local locale   = require("src.locale")
