@@ -26,6 +26,19 @@ local selector_x = nil
 -- across every city (see assets/CREDITS.md for source/license).
 local VENUE_ICON_PATH = "assets/images/venues/"
 local icon_cache = {}
+local city_photo_cache = {}
+
+local function get_city_photo(city_id)
+    if city_photo_cache[city_id] == nil then
+        local path = "assets/images/cities/" .. city_id .. ".jpg"
+        local ok, img = false, nil
+        if love.filesystem.getInfo(path) then
+            ok, img = pcall(love.graphics.newImage, path)
+        end
+        city_photo_cache[city_id] = ok and img or false
+    end
+    return city_photo_cache[city_id] or nil
+end
 
 -- "generic" is the one category guaranteed to collide on every off-route
 -- city (all 3 venues fall back to it when the city has no case clue data
@@ -101,11 +114,29 @@ local function draw_venue_card(i)
 
     local img_y = r.y + 24
     local img_h = r.h - 30
+    local photo = get_city_photo(city_id)
+    if photo then
+        local iw, ih = photo:getDimensions()
+        local scale = math.max((r.w - 12) / iw, img_h / ih)
+        local pw, ph = iw * scale, ih * scale
+        local overflow = math.max(0, pw - (r.w - 12))
+        local crop_x = overflow * (i - 1) / 2
+        love.graphics.setScissor(r.x + 6, img_y, r.w - 12, img_h)
+        love.graphics.setColor(1, 1, 1, 1)
+        love.graphics.draw(photo, r.x + 6 - crop_x,
+            img_y + (img_h - ph) / 2, 0, scale, scale)
+        love.graphics.setColor(0.02, 0.03, 0.10, 0.52)
+        love.graphics.rectangle("fill", r.x + 6, img_y, r.w - 12, img_h)
+        love.graphics.setScissor()
+        love.graphics.setColor(1, 1, 1, 1)
+    end
+
     local img   = get_venue_icon(category, variant)
     if img then
-        local scale = math.min((r.w - 12) / img:getWidth(), img_h / img:getHeight())
+        local scale = math.min(1.5, (r.w - 24) / img:getWidth(),
+            (img_h - 12) / img:getHeight())
         local iw, ih = img:getWidth() * scale, img:getHeight() * scale
-        love.graphics.setColor(ui.C.border)
+        love.graphics.setColor(ui.C.title)
         love.graphics.draw(img, r.x + (r.w - iw) / 2, img_y + (img_h - ih) / 2,
             0, scale, scale)
         love.graphics.setColor(1, 1, 1, 1)

@@ -60,16 +60,32 @@ return {
     -- speaking, never reported/summarized in the third person.
     ["venue.nobody_suspicious"]   = "Nobody suspicious around here, sorry.",
     ["venue.unknown_witness"]     = "witness",
+    ["venue.informant"]          = "informant",
     ["venue.clue_destination"]    = "{hint}",
     ["venue.clue_trait"]          = "{trait}.",
-    -- Pronoun matches thief.sex (see briefing.suspect_seen_male/female for
-    -- the same convention) — only used for verb-phrase trait text (hobby,
-    -- vehicle, feature, food); sex/hair stay on venue.clue_trait above since
-    -- their trait strings are noun phrases ("Male", "Brown hair") that a
-    -- leading pronoun would misgrammar.
-    ["venue.clue_trait_male"]     = "He {trait}.",
-    ["venue.clue_trait_female"]   = "She {trait}.",
     ["venue.back"]                = "BACK",
+
+    -- Witness recollections keep the same deduction values, but give each
+    -- trait clue a more natural observation instead of a bare label.
+    ["venue.trait_clue.hair.brown"]              = "I got a good look at the suspect's chestnut-brown hair.",
+    ["venue.trait_clue.hair.blonde"]             = "I got a good look at that pale, golden-blonde hair.",
+    ["venue.trait_clue.hair.red"]                = "That unmistakable copper-red hair? I saw it myself.",
+    ["venue.trait_clue.hair.black"]              = "I won't forget that inky-black hair.",
+    ["venue.trait_clue.hobby.tennis"]            = "I overheard the suspect talking about tennis.",
+    ["venue.trait_clue.hobby.mountain_climbing"] = "The suspect asked me about climbing routes in the mountains.",
+    ["venue.trait_clue.hobby.croquet"]           = "The suspect asked me where to find a croquet club.",
+    ["venue.trait_clue.hobby.skydiving"]          = "The suspect was asking around about skydiving nearby.",
+    ["venue.trait_clue.hobby.swimming"]           = "The suspect asked me where to go swimming.",
+    ["venue.trait_clue.vehicle.convertible"]     = "I saw the suspect arrive in a convertible.",
+    ["venue.trait_clue.vehicle.limousine"]       = "I saw the suspect step out of a limousine.",
+    ["venue.trait_clue.vehicle.motorcycle"]      = "I saw the suspect leave on a motorcycle.",
+    ["venue.trait_clue.vehicle.racecar"]         = "The suspect asked me about racing cars.",
+    ["venue.trait_clue.feature.tattoo"]          = "I noticed a tattoo on the suspect.",
+    ["venue.trait_clue.feature.ring"]            = "I remember a distinctive ring on the suspect's hand.",
+    ["venue.trait_clue.feature.jewelry"]         = "That flashy jewelry caught my eye.",
+    ["venue.trait_clue.feature.scar"]            = "I noticed a prominent scar on the suspect.",
+    ["venue.trait_clue.food.mexican"]            = "At the café, the suspect asked me for Mexican food.",
+    ["venue.trait_clue.food.seafood"]            = "I remember the suspect ordering seafood.",
 
     -- Venue names (derived from the clue category at that venue)
     ["venue_name.landmark.1"]     = "MUSEUM",
@@ -104,6 +120,9 @@ return {
 
     -- Investigation transition (walking from the city hub to a venue)
     ["investigating.heading_over"] = "HEADING OVER...",
+    ["investigating.heading"]       = "HEADING TO {venue}",
+    ["investigating.time_passes"]    = "The investigation takes two hours.",
+    ["investigating.continue"]       = "[ PRESS ENTER TO CONTINUE ]",
 
     -- Crime computer
     ["crime.title"]               = "INTERPOL CRIME COMPUTER",

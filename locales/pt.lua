@@ -60,14 +60,32 @@ return {
     -- speaking, never reported/summarized in the third person.
     ["venue.nobody_suspicious"]   = "Ninguem suspeito por aqui, desculpe.",
     ["venue.unknown_witness"]     = "testemunha",
+    ["venue.informant"]          = "informante",
     ["venue.clue_destination"]    = "{hint}",
     ["venue.clue_trait"]          = "{trait}.",
-    -- Pronoun matches thief.sex, same convention as
-    -- briefing.suspect_seen_male/female — only for verb-phrase trait text
-    -- (hobby, vehicle, feature, food); sex/hair keep venue.clue_trait above.
-    ["venue.clue_trait_male"]     = "Ele {trait}.",
-    ["venue.clue_trait_female"]   = "Ela {trait}.",
     ["venue.back"]                = "VOLTAR",
+
+    -- Relatos mantem os mesmos valores de deducao, mas soam como observacoes
+    -- de testemunhas em vez de simples etiquetas.
+    ["venue.trait_clue.hair.brown"]              = "Consegui ver bem: o cabelo do suspeito era castanho.",
+    ["venue.trait_clue.hair.blonde"]             = "Consegui ver bem aquele cabelo loiro quase dourado.",
+    ["venue.trait_clue.hair.red"]                = "Aquele cabelo ruivo acobreado? Vi com meus próprios olhos.",
+    ["venue.trait_clue.hair.black"]              = "Não vou esquecer aquele cabelo preto como tinta.",
+    ["venue.trait_clue.hobby.tennis"]            = "Ouvi o suspeito falar sobre tênis.",
+    ["venue.trait_clue.hobby.mountain_climbing"] = "O suspeito me perguntou sobre trilhas nas montanhas.",
+    ["venue.trait_clue.hobby.croquet"]           = "O suspeito me perguntou onde havia um clube de croquete.",
+    ["venue.trait_clue.hobby.skydiving"]          = "O suspeito andava perguntando sobre paraquedismo por aqui.",
+    ["venue.trait_clue.hobby.swimming"]           = "O suspeito me perguntou onde poderia nadar.",
+    ["venue.trait_clue.vehicle.convertible"]     = "Vi o suspeito chegar em um conversível.",
+    ["venue.trait_clue.vehicle.limousine"]       = "Vi o suspeito sair de uma limusine.",
+    ["venue.trait_clue.vehicle.motorcycle"]      = "Vi o suspeito partir de motocicleta.",
+    ["venue.trait_clue.vehicle.racecar"]         = "O suspeito me perguntou sobre carros de corrida.",
+    ["venue.trait_clue.feature.tattoo"]          = "Notei uma tatuagem no suspeito.",
+    ["venue.trait_clue.feature.ring"]            = "Lembro de um anel marcante na mão do suspeito.",
+    ["venue.trait_clue.feature.jewelry"]         = "As joias chamativas me chamaram a atenção.",
+    ["venue.trait_clue.feature.scar"]            = "Notei uma cicatriz evidente no suspeito.",
+    ["venue.trait_clue.food.mexican"]            = "No café, o suspeito me pediu comida mexicana.",
+    ["venue.trait_clue.food.seafood"]            = "Lembro do suspeito pedindo frutos do mar.",
 
     -- Nomes de locais (derivados da categoria da pista naquele local)
     ["venue_name.landmark.1"]     = "MUSEU",
@@ -102,6 +120,9 @@ return {
 
     -- Transicao de investigacao (indo do centro da cidade ate o local)
     ["investigating.heading_over"] = "A CAMINHO...",
+    ["investigating.heading"]       = "INDO PARA {venue}",
+    ["investigating.time_passes"]    = "A investigacao leva duas horas.",
+    ["investigating.continue"]       = "[ ENTER PARA CONTINUAR ]",
 
     -- Computador do crime
     ["crime.title"]               = "COMPUTADOR DO CRIME - INTERPOL",

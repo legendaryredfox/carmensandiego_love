@@ -174,14 +174,24 @@ made 3 unrelated dead-end venues look identical.
 Icons made by Lorc, Delapouite, and Andy Meneely. Available on
 https://game-icons.net.
 
-## Witness Portraits (planned)
+## Witness Portraits
 
-`src/screens/venue.lua` shows a portrait next to witness dialogue, sourced
-from `assets/images/witnesses/witness_<1-6>.png` (generic pixel-art
-characters only — never a specific real person, see CLAUDE.md), picked
-deterministically per city/venue. No art exists yet; the screen falls back
-to a bordered "?" placeholder, same pattern as the other planned image
-slots on this page. Attribution will be listed here once assets are added.
+`src/screens/venue.lua` shows a generic witness portrait beside the
+interview, picked deterministically per city/venue. Each portrait is a
+pixel-art face, scaled to 84x84 with nearest-neighbor filtering. The source
+author says the faces are fictional and do not depict real people.
+
+| Files | Source | Author | License |
+|---|---|---|---|
+| witnesses/witness_1.png through witness_6.png | [25 Portrait Pixel Art pack1](https://opengameart.org/content/25-portrait-pixel-art-pack1) | phoenix1291 | CC0 |
+
+## Venue and Interview Backdrops
+
+The venue cards use the current city's Commons photo as a darkened,
+cropped backdrop behind the category icon. The interview screen uses the
+same photo behind its dialogue panel, with the clue image (when available)
+or the venue icon as an evidence illustration. City photo attribution is
+listed individually under "City Arrival Photos" below.
 
 ## City Arrival Photos
 

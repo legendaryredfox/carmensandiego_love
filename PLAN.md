@@ -180,6 +180,7 @@ Goal: all screens implemented, game playable end-to-end.
 
 - [x] `src/screens/city.lua`
   - Shows city exterior layout (left: Interpol | 3 venues | right: Airport)
+  - Uses a cropped city photo behind each venue's category icon
   - Status bar: city name, days remaining, rank
   - Keyboard/mouse navigation between action zones
   - Dispatches to venue, crime computer, travel, or arrest screens
@@ -187,8 +188,9 @@ Goal: all screens implemented, game playable end-to-end.
 ### 3.5 Venue screen
 
 - [x] `src/screens/venue.lua`
-  - Witness dialogue with typewriter effect
-  - Clue reveal: text + optional image (side by side)
+  - Witness dialogue with typewriter effect, generic pixel-art portrait, and
+    current-city photo backdrop
+  - Clue reveal: text plus a clue image when available, otherwise the venue icon
   - Image clue: no country label, no flag images
   - "Back" returns to city screen
 

@@ -11,12 +11,10 @@ local S = {}
 S.venue_index = 1
 
 local text_full, text_len, revealed, timer, done, clue = "", 0, 0, 0, false, nil
+local city_photo
 
--- Witness portrait — generic pixel-art character art (never a specific
--- real person, see CLAUDE.md's IP rules), picked deterministically per
--- (city, venue) so the same witness doesn't change portrait on redraw.
--- No art exists yet (see assets/CREDITS.md); this falls back to the same
--- bordered "?" placeholder used for missing clue/city images elsewhere.
+-- Generic CC0 pixel-art witness portraits, picked deterministically per
+-- (city, venue) so the same witness doesn't change between visits.
 local WITNESS_VARIANTS = 6
 local portrait_cache   = {}
 
@@ -32,6 +30,21 @@ local function get_portrait(n)
     return portrait_cache[n] or nil
 end
 
+local function load_image(path)
+    if not path or not love.filesystem.getInfo(path) then return nil end
+    local ok, img = pcall(love.graphics.newImage, path)
+    return ok and img or nil
+end
+
+local function draw_cover(image, x, y, w, h)
+    local iw, ih = image:getDimensions()
+    local scale = math.max(w / iw, h / ih)
+    local dw, dh = iw * scale, ih * scale
+    love.graphics.setColor(1, 1, 1, 1)
+    love.graphics.draw(image, x + (w - dw) / 2, y + (h - dh) / 2,
+        0, scale, scale)
+end
+
 local function witness_variant(city_id, venue_index)
     local s = city_id .. ":" .. venue_index
     local h = 0
@@ -40,17 +53,9 @@ local function witness_variant(city_id, venue_index)
 end
 
 local PORTRAIT_X, PORTRAIT_Y, PORTRAIT_SIZE = 30, 44, 84
-local TEXT_X = PORTRAIT_X + PORTRAIT_SIZE + 12
-
--- Verb-phrase trait text ("Plays tennis", "Has a tattoo") reads naturally
--- after a pronoun ("He plays tennis"); sex/hair are noun phrases ("Male",
--- "Brown hair") that a leading pronoun would misgrammar, so they keep the
--- plain venue.clue_trait quote instead.
-local PRONOUN_SAFE_ATTRS = { hobby = true, vehicle = true, feature = true, food = true }
-
-local function lower_first(s)
-    return s:sub(1, 1):lower() .. s:sub(2)
-end
+local TEXT_X, TEXT_W = 148, 456
+local PANEL_X, PANEL_Y, PANEL_W = 132, 48, 488
+local dialogue_panel_h = 82
 
 -- Only the first byte is touched, so this stays safe on PT roles with
 -- accented letters later in the string (Lua's string.upper is ASCII-only
@@ -68,7 +73,34 @@ local function witness_label(c)
         local w = clue_pool.witness_text(c)
         if w ~= "" then return w end
     end
+    if c and c.type == "trait" then
+        return locale.t("venue.informant")
+    end
     return locale.t("venue.unknown_witness")
+end
+
+local function wrapped_line_count(str, max_chars)
+    local count = 0
+    for paragraph in (str .. "\n"):gmatch("(.-)\n") do
+        if paragraph == "" then
+            count = count + 1
+        else
+            local used = 0
+            for word in paragraph:gmatch("%S+") do
+                local word_len = ui.utf8_len(word)
+                if used == 0 then
+                    used = word_len
+                elseif used + 1 + word_len <= max_chars then
+                    used = used + 1 + word_len
+                else
+                    count = count + 1
+                    used = word_len
+                end
+            end
+            if used > 0 then count = count + 1 end
+        end
+    end
+    return math.max(1, count)
 end
 
 local function clue_to_text(c)
@@ -80,12 +112,10 @@ local function clue_to_text(c)
         return locale.t("venue.clue_destination", { hint = hint })
     end
     if c.type == "trait" then
-        local trait = locale.t(c.text_key)
-        if PRONOUN_SAFE_ATTRS[c.attr] then
-            return locale.t("venue.clue_trait_" .. game.mission.thief.sex,
-                { trait = lower_first(trait) })
-        end
-        return locale.t("venue.clue_trait", { trait = trait })
+        local narrative_key = "venue.trait_clue." .. c.attr .. "." .. c.value
+        local narrative = locale.t(narrative_key)
+        if narrative ~= narrative_key then return narrative end
+        return locale.t("venue.clue_trait", { trait = locale.t(c.text_key) })
     end
     return locale.t("venue.nobody_suspicious")
 end
@@ -112,6 +142,11 @@ function S.enter()
     -- the venue.* locale keys in locales/en.lua/pt.lua.
     text_full = upper_first(witness_label(clue)) .. ":\n\n" ..
         "\"" .. clue_to_text(clue) .. "\""
+    local lines = wrapped_line_count(text_full, 54)
+    local text_h = 8 + (lines - 1) * 8 * 1.45
+    dialogue_panel_h = math.min(220, math.max(82, math.ceil(text_h + 46)))
+    local city_id = game.detective.current_city_id
+    city_photo = load_image("assets/images/cities/" .. city_id .. ".jpg")
     text_len  = ui.utf8_len(text_full)
     revealed  = 0
     timer     = 0
@@ -128,14 +163,27 @@ end
 function S.draw()
     local venue_name = venue_name_mod.name_for(game.mission,
         game.detective.current_city_id, S.venue_index)
+    if city_photo then
+        draw_cover(city_photo, 0, 0, ui.VIRTUAL_W, ui.VIRTUAL_H)
+    else
+        love.graphics.setColor(ui.C.bg)
+        love.graphics.rectangle("fill", 0, 0, ui.VIRTUAL_W, ui.VIRTUAL_H)
+    end
+    love.graphics.setColor(0.02, 0.03, 0.10, 0.68)
+    love.graphics.rectangle("fill", 0, 0, ui.VIRTUAL_W, ui.VIRTUAL_H)
+    love.graphics.setColor(1, 1, 1, 1)
+
     ui.title(0, 8, venue_name)
-    ui.panel(20, 30, ui.VIRTUAL_W - 40, ui.VIRTUAL_H - 80)
+    ui.text(0, 28, game.city_name(game.detective.current_city_id),
+        ui.C.title, "center", ui.VIRTUAL_W)
+    ui.panel(PANEL_X, PANEL_Y, PANEL_W, dialogue_panel_h)
 
     local variant = witness_variant(game.detective.current_city_id, S.venue_index)
     local portrait = get_portrait(variant)
+    ui.panel(PORTRAIT_X - 4, PORTRAIT_Y - 4, PORTRAIT_SIZE + 8,
+        PORTRAIT_SIZE + 8)
     if portrait then
-        local scale = PORTRAIT_SIZE / math.max(portrait:getWidth(), portrait:getHeight())
-        love.graphics.draw(portrait, PORTRAIT_X, PORTRAIT_Y, 0, scale, scale)
+        love.graphics.draw(portrait, PORTRAIT_X, PORTRAIT_Y)
     else
         love.graphics.setColor(ui.C.border)
         love.graphics.rectangle("line", PORTRAIT_X, PORTRAIT_Y, PORTRAIT_SIZE, PORTRAIT_SIZE)
@@ -144,12 +192,13 @@ function S.draw()
             ui.C.dim, "center", PORTRAIT_SIZE)
     end
 
-    ui.text(TEXT_X, PORTRAIT_Y, ui.utf8_sub(text_full, revealed), ui.C.highlight,
-        "left", ui.VIRTUAL_W - 40 - TEXT_X)
+    ui.text(TEXT_X, PANEL_Y + 20, ui.utf8_sub(text_full, revealed),
+        ui.C.highlight, "left", TEXT_W)
 
     if done then
-        ui.button(ui.VIRTUAL_W / 2 - 50, ui.VIRTUAL_H - 40, 100, 16,
-            locale.t("venue.back"), true)
+        local bx = PANEL_X + (PANEL_W - 100) / 2
+        local by = PANEL_Y + dialogue_panel_h - 22
+        ui.button(bx, by, 100, 16, locale.t("venue.back"), true)
     end
 end
 
@@ -160,6 +209,19 @@ function S.keypressed(key)
     end
 end
 
-function S.mousepressed() S.keypressed("return") end
+function S.mousepressed(x, y, button)
+    if button ~= 1 then return end
+    if not done then
+        revealed = text_len
+        done = true
+        return
+    end
+
+    local bx = PANEL_X + (PANEL_W - 100) / 2
+    local by = PANEL_Y + dialogue_panel_h - 22
+    if x >= bx and x < bx + 100 and y >= by and y < by + 16 then
+        SM.switch(require("src.screens.city"))
+    end
+end
 
 return S
